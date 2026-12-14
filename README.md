@@ -145,7 +145,9 @@ the hand-published bootstrap.
   and asks you to bump `revision` in `nix/publish.json`. npm never allows a version to be
   re-published.
 - **Tested where it runs.** The Windows job installs the exact tarball with real native
-  deps (keytar, WAM broker) and runs the same MCP probe.
+  deps (keytar, WAM broker) and runs the same MCP probe on Node 22 and on the newest stable
+  Node. CI also runs weekly, so a Node release that breaks the package fails CI even when
+  this repo hasn't changed.
 - **Upstream drift fails loudly.** `bump-upstream.yml` re-pins new releases daily and opens a
   PR. A moved patch site is a `--replace-fail` build error and turns the PR red. Nothing
   publishes until the PR merges and `main` is green.

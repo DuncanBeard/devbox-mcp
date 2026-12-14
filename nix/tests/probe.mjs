@@ -37,6 +37,12 @@ async function mcpSession() {
   child.stderr.on("data", (d) => (stderr += d));
   let buf = "";
   const pending = new Map();
+  child.on("close", (code, signal) => {
+    for (const { reject } of pending.values()) {
+      reject(new Error(`server exited (code ${code}, signal ${signal}) before replying\nstderr:\n${stderr}`));
+    }
+    pending.clear();
+  });
   child.stdout.on("data", (d) => {
     buf += d;
     let i;
@@ -47,7 +53,7 @@ async function mcpSession() {
       let msg;
       try { msg = JSON.parse(line); } catch { continue; }
       if (msg.id != null && pending.has(msg.id)) {
-        pending.get(msg.id)(msg);
+        pending.get(msg.id).resolve(msg);
         pending.delete(msg.id);
       }
     }
@@ -57,7 +63,10 @@ async function mcpSession() {
     new Promise((resolve, reject) => {
       const id = nextId++;
       const t = setTimeout(() => reject(new Error(`timeout on ${method}\nstderr:\n${stderr}`)), 60_000);
-      pending.set(id, (m) => { clearTimeout(t); resolve(m); });
+      pending.set(id, {
+        resolve: (m) => { clearTimeout(t); resolve(m); },
+        reject: (e) => { clearTimeout(t); reject(e); },
+      });
       child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
     });
   const notify = (method, params = {}) =>
