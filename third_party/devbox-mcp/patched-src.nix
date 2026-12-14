@@ -76,6 +76,12 @@ let
     # --- 003: process-wide guard (must be the first import) -----------------
     [ ''import{createRequire as e}from"node:module";''
       ''import"./delete-guard.mjs";import{createRequire as e}from"node:module";'' ]
+
+    # --- Node >= 25 (not a delete layer) -------------------------------------
+    # buffer-equal-constant-time, bundled via jwa, reads SlowBuffer.prototype at
+    # load time. Node 25 removed SlowBuffer, so stock upstream crashes on start.
+    [ "var n=r(181).Buffer,o=r(181).SlowBuffer;"
+      "var n=r(181).Buffer,o=r(181).SlowBuffer||n;" ]
   ];
 
   substituteArgs = lib.concatMapStringsSep " \\\n      "

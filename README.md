@@ -33,6 +33,10 @@ Use RBAC too if you can. This patch is the client-side half.
 Everything else is unchanged: `devbox_resource` read/create, `devbox_action`
 start/stop/restart/repair, schedules, customizations, pools and projects.
 
+One change has nothing to do with delete. Upstream crashes on start under Node 25 and
+later, because a bundled dependency reads the removed `buffer.SlowBuffer`. This package
+starts on those versions.
+
 ## How: three layers in one derivation
 
 Upstream ships a single minified bundle (`dist/devbox-mcp-server.mjs`, 880 KB on one line),
